@@ -48,112 +48,195 @@ const { title = "Mona's Bookmark Manager App" } = Astro.props;
         src: url('/fonts/MonaspaceXenon-700.woff2') format('woff2');
       }
       :root {
-        color-scheme: light dark;
-        --accent: #3b82f6;
-        --border: #8883;
-        --muted: color-mix(in srgb, currentColor 60%, transparent);
-        --radius: 0.6rem;
+        color-scheme: light;
+        --page: #edf3f1;
+        --surface: #fbfdfc;
+        --text: #20302b;
+        --muted: #596b64;
+        --accent: #175c45;
+        --border: #d3dfda;
+        --error: #a13735;
+        --radius: 0.9rem;
         --font-body: 'Monaspace Neon', ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
         --font-head: 'Monaspace Xenon', 'Monaspace Neon', ui-monospace, monospace;
       }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --page: #111a17;
+          --surface: #1b2722;
+          --text: #e6eee9;
+          --muted: #b0bdb5;
+          --accent: #86d1a9;
+          --border: #3b4a43;
+          --error: #ff9a94;
+        }
+      }
       * { box-sizing: border-box; }
       body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 3.5rem 1.25rem 4rem;
+        background: var(--page);
+        color: var(--text);
         font-family: var(--font-body);
-        line-height: 1.5;
-        max-width: 40rem;
-        margin: 0 auto;
-        padding: 2.5rem 1.25rem 4rem;
+        line-height: 1.6;
       }
-      header { margin-bottom: 1.5rem; }
-      h1 { margin: 0 0 0.25rem; font-size: 1.75rem; font-family: var(--font-head); letter-spacing: -0.01em; }
-      .tagline { margin: 0; color: var(--muted); }
-
-      form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        align-items: end;
-        margin: 1.5rem 0 0.5rem;
+      .site-header,
+      main,
+      .site-footer {
+        width: min(100%, 48rem);
+        margin-inline: auto;
       }
-      .field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 16rem; }
-      label { font-size: 0.85rem; font-weight: 600; }
+      .site-header { margin-bottom: 2rem; }
+      .eyebrow {
+        margin: 0 0 0.55rem;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        font-family: var(--font-head);
+        font-size: clamp(1.8rem, 5vw, 2.55rem);
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+      }
+      .tagline { max-width: 38rem; margin: 0.65rem 0 0; color: var(--muted); }
+      .bookmark-manager {
+        padding: clamp(1.25rem, 4vw, 2.25rem);
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 0.25rem);
+        background: var(--surface);
+        box-shadow: 0 1rem 2.75rem rgb(28 54 44 / 8%);
+      }
+      .manager-heading h2,
+      .list-title {
+        margin: 0;
+        font-family: var(--font-head);
+      }
+      .manager-heading h2 { font-size: 1.25rem; }
+      .manager-heading p { margin: 0.3rem 0 1.4rem; color: var(--muted); }
+      form { margin: 0; }
+      .field { display: grid; gap: 0.45rem; }
+      label { font-size: 0.9rem; font-weight: 700; }
+      .field-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.65rem; }
       input {
-        padding: 0.6rem 0.7rem;
+        min-width: 0;
+        padding: 0.75rem 0.9rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
+        background: var(--page);
+        color: var(--text);
         font: inherit;
-        background: transparent;
-        color: inherit;
       }
+      input::placeholder { color: var(--muted); opacity: 0.8; }
+      input[aria-invalid="true"] { border-color: var(--error); }
       input:focus-visible,
-      button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      button:focus-visible,
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       button {
-        padding: 0.6rem 1rem;
+        padding: 0.7rem 1rem;
         border: 1px solid transparent;
         border-radius: var(--radius);
-        background: var(--accent);
+        background: #175c45;
         color: #fff;
         font: inherit;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
+        transition: transform 140ms ease, filter 140ms ease;
       }
-      button:hover { filter: brightness(1.05); }
-      .hint { margin: 0 0 1.5rem; font-size: 0.8rem; color: var(--muted); }
-
-      #list-header {
+      button:hover { filter: brightness(1.12); }
+      button:active { transform: translateY(1px); }
+      .hint { margin: 0.45rem 0 0; color: var(--muted); font-size: 0.8rem; }
+      .feedback { min-height: 1.6em; margin: 0.3rem 0 0; color: var(--error); font-size: 0.85rem; }
+      .feedback:empty { min-height: 0; margin: 0; }
+      .empty-state {
+        margin: 1.1rem 0 0;
+        padding: 1.2rem;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        color: var(--muted);
+        text-align: center;
+      }
+      .list-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        margin: 0.5rem 0;
+        margin: 1.35rem 0 0.75rem;
       }
-      .list-title { margin: 0; font-size: 1rem; font-family: var(--font-head); }
-      .clear {
+      #list-header[hidden],
+      #empty-state[hidden] { display: none; }
+      .list-title { font-size: 1rem; }
+      .button-secondary {
+        padding: 0.4rem 0.7rem;
+        border-color: var(--border);
         background: transparent;
-        color: inherit;
-        border: 1px solid var(--border);
-        padding: 0.35rem 0.7rem;
+        color: var(--text);
         font-size: 0.8rem;
-        font-weight: 500;
+        font-weight: 600;
       }
-      .clear:hover { border-color: currentColor; }
-
-      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
-      li.bookmark {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 0.75rem;
-        padding: 0.75rem 0.9rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-      }
-      .bookmark .url { flex: 1 1 12rem; overflow-wrap: anywhere; }
-      .bookmark .slug {
-        font-family: ui-monospace, "SF Mono", monospace;
-        font-size: 0.85rem;
-        padding: 0.15rem 0.5rem;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 18%, transparent);
-      }
-      .bookmark .copy {
-        background: transparent;
-        color: inherit;
-        border: 1px solid var(--border);
-        padding: 0.3rem 0.6rem;
-        font-size: 0.8rem;
-        font-weight: 500;
-      }
-      .empty {
+      .button-secondary:hover { border-color: var(--accent); }
+      .bookmark-list {
+        display: grid;
+        gap: 0.6rem;
         margin: 0;
-        padding: 1.5rem;
-        text-align: center;
-        color: var(--muted);
-        border: 1px dashed var(--border);
+        padding: 0;
+        list-style: none;
+      }
+      .bookmark {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid var(--border);
         border-radius: var(--radius);
       }
-
-      footer { margin-top: 2.5rem; font-size: 0.8rem; color: var(--muted); }
+      .bookmark-display { min-width: 0; overflow-wrap: anywhere; }
+      .bookmark .url { color: var(--accent); }
+      .bookmark .slug {
+        padding: 0.16rem 0.45rem;
+        border-radius: 0.45rem;
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        font-family: var(--font-body);
+        font-size: 0.85rem;
+      }
+      .copy { white-space: nowrap; }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .site-footer {
+        margin-top: 1.5rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      @media (prefers-color-scheme: dark) {
+        button:not(.button-secondary) { background: #285b46; }
+      }
+      @media (max-width: 36rem) {
+        body { padding: 2rem 1rem 3rem; }
+        .field-row,
+        .bookmark { grid-template-columns: 1fr; }
+        .field-row button,
+        .copy { width: 100%; }
+        .bookmark { align-items: stretch; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      }
     </style>
   </head>
   <body>
